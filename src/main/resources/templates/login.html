@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Вход')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="auth-shell">
+            <section class="auth-intro">
+                <div class="auth-art" aria-hidden="true">
+                    <svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="rotate(-12 35 35)">
+                            <rect x="14" y="14" width="42" height="42" rx="6"
+                                  fill="#fffaf0" stroke="#304d40" stroke-width="2"/>
+                            <g fill="#304d40">
+                                <circle cx="24" cy="24" r="3"/>
+                                <circle cx="46" cy="24" r="3"/>
+                                <circle cx="35" cy="35" r="3"/>
+                                <circle cx="24" cy="46" r="3"/>
+                                <circle cx="46" cy="46" r="3"/>
+                            </g>
+                        </g>
+                        <g transform="rotate(12 85 35)">
+                            <rect x="64" y="14" width="42" height="42" rx="6"
+                                  fill="#fffaf0" stroke="#304d40" stroke-width="2"/>
+                            <g fill="#304d40">
+                                <circle cx="74" cy="24" r="3"/>
+                                <circle cx="85" cy="35" r="3"/>
+                                <circle cx="96" cy="46" r="3"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+                <h1>Клуб настольных игр</h1>
+                <p>Каталог игр и расписание встреч клуба.</p>
+            </section>
+            <section class="panel auth-panel">
+                <h2>Вход в систему</h2>
+                <p class="muted">Войдите в свою учётную запись.</p>
+                <div th:replace="~{fragments :: flash}"></div>
+                <div th:if="${param.error != null}" class="alert alert-danger" role="alert">
+                    Неверный логин или пароль.
+                </div>
+                <div th:if="${param.logout != null}" class="alert alert-info">
+                    Вы вышли из системы.
+                </div>
+                <div th:if="${param.changed != null}" class="alert alert-info">
+                    Права доступа изменились. Войдите снова.
+                </div>
+                <form method="post" th:action="@{/login}" class="form-stack">
+                    <label for="username">Логин</label>
+                    <input id="username" name="username" class="form-control" autocomplete="username" required maxlength="32" autofocus>
+                    <label for="password">Пароль</label>
+                    <input id="password" name="password" class="form-control" type="password" autocomplete="current-password" required maxlength="72">
+                    <button class="btn btn-primary mt-2" type="submit">Войти</button>
+                </form>
+                <p class="mt-4 mb-0">Нет аккаунта?
+                <a th:href="@{/register}">Зарегистрироваться</a>
+                </p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

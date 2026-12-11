@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Редактор игры')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page narrow">
+            <a th:href="@{/games}" class="back-link">К каталогу</a>
+            <div class="page-heading">
+                <div>
+                    <h1 th:text="${id == null ? 'Новая игра' : 'Редактирование игры'}"></h1>
+                </div>
+            </div>
+            <section class="panel">
+                <form method="post" th:action="@{/manage/games/save}" th:object="${form}" class="form-stack">
+                    <input type="hidden" name="id" th:if="${id != null}" th:value="${id}">
+                    <div th:replace="~{fragments :: formErrors}"></div>
+                    <label for="title">Название</label>
+                    <input th:field="*{title}" class="form-control" required maxlength="120">
+                    <label for="categoryId">Категория</label>
+                    <select th:field="*{categoryId}" class="form-select" required>
+                        <option value="">Выберите категорию</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                    </select>
+                    <div th:if="${#lists.isEmpty(categories)}" class="alert alert-warning">
+                        Нет категорий. Попросите администратора создать категорию.
+                    </div>
+                    <div class="form-columns">
+                        <div>
+                            <label for="minPlayers">Мин. игроков</label>
+                            <input th:field="*{minPlayers}" class="form-control" type="number" min="1" max="100" required>
+                        </div>
+                        <div>
+                            <label for="maxPlayers">Макс. игроков</label>
+                            <input th:field="*{maxPlayers}" class="form-control" type="number" min="1" max="100" required>
+                        </div>
+                        <div>
+                            <label for="durationMinutes">Время (мин)</label>
+                            <input th:field="*{durationMinutes}" class="form-control" type="number" min="1" max="1440" required>
+                        </div>
+                    </div>
+                    <label for="description">Описание</label>
+                    <textarea th:field="*{description}" class="form-control" rows="5" maxlength="2000" required></textarea>
+                    <div class="row-actions mt-3">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a th:href="@{/games}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

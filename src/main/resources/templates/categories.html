@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Категории')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <div class="page-heading">
+                <div>
+                    <h1>Категории игр</h1>
+                    <p>Управление жанрами игрового каталога.</p>
+                </div>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <div class="split-grid">
+                <section class="panel">
+                    <h2 th:text="${id == null ? 'Новая категория' : 'Изменить категорию'}"></h2>
+                    <form method="post" th:action="@{/admin/categories/save}" th:object="${form}" class="form-stack">
+                        <input type="hidden" name="id" th:if="${id != null}" th:value="${id}">
+                        <div th:replace="~{fragments :: formErrors}"></div>
+                        <label for="name">Название</label>
+                        <input th:field="*{name}" class="form-control" maxlength="80" required>
+                        <button type="submit" class="btn btn-primary mt-2">Сохранить</button>
+                        <a th:if="${id != null}" th:href="@{/admin/categories}" class="btn btn-outline-secondary">Отмена</a>
+                    </form>
+                </section>
+                <section class="panel table-panel">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Категория
+                                    </th>
+                                    <th>
+                                        Управление
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${categories}">
+                                    <td th:text="${c.name}"></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/categories/{id}/edit(id=${c.id})}">Изменить</a>
+                                            <form method="post" data-confirm="Удалить эту запись?" th:action="@{/admin/categories/{id}/delete(id=${c.id})}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${#lists.isEmpty(categories)}">
+                        Категории отсутствуют.
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

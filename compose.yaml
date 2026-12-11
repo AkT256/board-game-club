@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: boardclub
+      POSTGRES_USER: boardclub
+      POSTGRES_PASSWORD: "bg123"
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - club_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boardclub -d boardclub"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  club_data:

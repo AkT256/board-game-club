@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Пользователи')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <div class="page-heading">
+                <div>
+                    <h1>Пользователи</h1>
+                    <p>Управление учётными записями и ролями.</p>
+                </div>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <section class="panel filter-panel">
+                <form method="get" th:action="@{/admin/users}" class="filters">
+                    <div class="filter-wide">
+                        <label for="q">Поиск по логину, ФИО и почте</label>
+                        <input id="q" name="q" class="form-control" th:value="${q}" maxlength="200">
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" type="submit">Найти</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/users}">Сбросить</a>
+                    </div>
+                </form>
+            </section>
+            <section class="panel table-panel">
+                <div class="table-top">
+                    <h2>Учётные записи</h2>
+                    <span class="count-label" th:text="'Найдено: ' + ${#lists.size(users)}"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Логин
+                                </th>
+                                <th>
+                                    ФИО и почта
+                                </th>
+                                <th>
+                                    Роль
+                                </th>
+                                <th>
+                                    Управление
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${users}">
+                                <td th:text="${u.username}"></td>
+                                <td>
+                                    <strong th:text="${u.fullName}"></strong>
+                                    <span class="row-description" th:text="${u.email}"></span>
+                                </td>
+                                <td>
+                                    <span class="tag" th:text="${u.role.label}"></span>
+                                </td>
+                                <td>
+                                    <div th:if="${u.username != #authentication.name and u.username != 'admin'}" class="row-actions">
+                                        <form method="post" th:action="@{/admin/users/{id}/role(id=${u.id})}" class="row-actions">
+                                            <select name="role" aria-label="Новая роль" class="form-select form-select-sm">
+                                                <option th:each="r : ${roles}" th:value="${r.name()}" th:selected="${r == u.role}" th:text="${r.label}"></option>
+                                            </select>
+                                            <button class="btn btn-sm btn-outline-primary" type="submit">Сохранить</button>
+                                        </form>
+                                        <form method="post" data-confirm="Удалить эту запись?" th:action="@{/admin/users/{id}/delete(id=${u.id})}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                        </form>
+                                    </div>
+                                    <span th:if="${u.username == #authentication.name}" class="muted">Ваш аккаунт</span>
+                                    <span th:if="${u.username == 'admin' and u.username != #authentication.name}" class="muted">Основной администратор</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(users)}">
+                    Пользователи не найдены.
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

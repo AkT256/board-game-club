@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Об авторе')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page narrow">
+            <div class="page-heading">
+                <div>
+                    <h1>Об авторе</h1>
+                    <p>Информационно-справочная система клуба настольных игр</p>
+                </div>
+            </div>
+            <section class="panel">
+                <h2>Тагиров Артём Александрович</h2>
+                <p class="muted">Студент группы ТРПО24-2</p>
+                <dl class="detail-list">
+                    <dt>Учебное заведение</dt>
+                    <dd>Финансовый университет при Правительстве Российской Федерации</dd>
+                    <dt>Дисциплина</dt>
+                    <dd>Современные технологии программирования</dd>
+                    <dt>Контакты</dt>
+                    <dd>245216@edu.fa.ru</dd>
+                    <dt>Опыт работы с технологиями</dt>
+                    <dd>Учебный опыт работы с Java и SQL. В курсовом проекте использованы Spring Boot, Hibernate и PostgreSQL.</dd>
+                    <dt>Начало работ</dt>
+                    <dd>07.12.2026</dd>
+                    <dt>Завершение работ</dt>
+                    <dd>11.12.2026</dd>
+                </dl>
+                <h3>Технологии проекта</h3>
+                <p>Java 21, Spring Boot, Spring MVC, Spring Security, Spring Data JPA / Hibernate, PostgreSQL, Thymeleaf, HTML/CSS, Bootstrap.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

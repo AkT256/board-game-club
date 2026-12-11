@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Статистика')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <div class="page-heading">
+                <div>
+                    <h1>Статистика клуба</h1>
+                    <p>Статистика встреч и записей участников.</p>
+                </div>
+            </div>
+            <div class="metric-grid">
+                <section class="panel metric">
+                    <span>Пользователи</span>
+                    <strong th:text="${stats.users()}"></strong>
+                    <small>Зарегистрированные аккаунты</small>
+                </section>
+                <section class="panel metric">
+                    <span>Игры</span>
+                    <strong th:text="${stats.games()}"></strong>
+                    <small>В каталоге</small>
+                </section>
+                <section class="panel metric">
+                    <span>Встречи</span>
+                    <strong th:text="${stats.events()}"></strong>
+                    <small>Всего, включая отменённые</small>
+                </section>
+                <section class="panel metric">
+                    <span>Записи участников</span>
+                    <strong th:text="${stats.bookings()}"></strong>
+                    <small>Без записей на отменённые встречи</small>
+                </section>
+                <section class="panel metric">
+                    <span>Среднее ожидание</span>
+                    <strong th:text="${stats.hasBookings() ? #numbers.formatDecimal(stats.averageWaitingHours(),1,1) + ' ч' : 'Нет данных'}"></strong>
+                    <small>От записи до начала встречи</small>
+                </section>
+                <section class="panel metric">
+                    <span>Заполняемость</span>
+                    <strong th:text="${#numbers.formatDecimal(stats.occupancy(),1,1) + ' %'}"></strong>
+                    <small>Без учёта отменённых встреч</small>
+                </section>
+            </div>
+            <div class="statistics-charts mt-4">
+                <section class="panel status-chart">
+                    <h2>Состояние встреч</h2>
+                    <p class="muted">Распределение всех встреч по статусам.</p>
+                    <div class="status-row">
+                        <span>Предстоящие</span>
+                        <strong th:text="${stats.upcoming()}"></strong>
+                        <progress class="status-bar upcoming" th:value="${stats.upcoming()}" th:max="${stats.events() > 0 ? stats.events() : 1}" aria-label="Предстоящие встречи"></progress>
+                    </div>
+                    <div class="status-row">
+                        <span>Текущие</span>
+                        <strong th:text="${stats.ongoing()}"></strong>
+                        <progress class="status-bar ongoing" th:value="${stats.ongoing()}" th:max="${stats.events() > 0 ? stats.events() : 1}" aria-label="Текущие встречи"></progress>
+                    </div>
+                    <div class="status-row">
+                        <span>Завершённые</span>
+                        <strong th:text="${stats.completed()}"></strong>
+                        <progress class="status-bar completed" th:value="${stats.completed()}" th:max="${stats.events() > 0 ? stats.events() : 1}" aria-label="Завершённые встречи"></progress>
+                    </div>
+                    <div class="status-row">
+                        <span>Отменённые</span>
+                        <strong th:text="${stats.cancelled()}"></strong>
+                        <progress class="status-bar cancelled" th:value="${stats.cancelled()}" th:max="${stats.events() > 0 ? stats.events() : 1}" aria-label="Отменённые встречи"></progress>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>Популярность игр</h2>
+                    <p class="muted">Число записей на встречи по каждой игре, без отменённых встреч.</p>
+                    <div th:each="g : ${stats.popularity()}" class="chart-row">
+                        <span th:text="${g.title()}"></span>
+                        <progress class="chart-bar" th:value="${g.percent()}" max="100" aria-label="Относительная популярность"></progress>
+                        <strong th:text="${g.count()}"></strong>
+                    </div>
+                    <div class="empty" th:if="${#lists.isEmpty(stats.popularity())}">
+                        Нет данных о встречах.
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

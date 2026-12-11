@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Игровые встречи')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <div class="page-heading">
+                <div>
+                    <h1>Игровые встречи</h1>
+                    <p>Расписание встреч. Время московское.</p>
+                </div>
+                <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" class="btn btn-primary" th:href="@{/manage/events/new}">+ Создать встречу</a>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <section class="panel filter-panel">
+                <form method="get" th:action="@{/events}" class="filters">
+                    <div class="filter-wide">
+                        <label for="q">Поиск</label>
+                        <input id="q" name="q" class="form-control" th:value="${q}" placeholder="Встреча, игра, зал..." maxlength="200">
+                    </div>
+                    <div>
+                        <label for="status">Статус</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="all" th:selected="${status == 'all'}">Все встречи</option>
+                            <option value="upcoming" th:selected="${status == 'upcoming'}">Предстоящие</option>
+                            <option value="available" th:selected="${status == 'available'}">Есть места</option>
+                            <option value="past" th:selected="${status == 'past'}">Прошедшие</option>
+                            <option value="cancelled" th:selected="${status == 'cancelled'}">Отменённые</option>
+                            <option value="mine" th:selected="${status == 'mine'}">Мои записи</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sort">Сортировка</label>
+                        <select id="sort" name="sort" class="form-select">
+                            <option value="date" th:selected="${sort == 'date'}">Дата ↑</option>
+                            <option value="date_desc" th:selected="${sort == 'date_desc'}">Дата ↓</option>
+                            <option value="free" th:selected="${sort == 'free'}">Свободные места ↓</option>
+                            <option value="name" th:selected="${sort == 'name'}">Название</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Найти</button>
+                        <a th:href="@{/events}" class="btn btn-outline-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </section>
+            <div class="schedule-tools" id="schedule-tools" hidden>
+                <div class="view-switch" role="group" aria-label="Вид расписания">
+                    <button class="btn btn-outline-primary" id="list-view" type="button" aria-pressed="true">Таблица</button>
+                    <button class="btn btn-outline-primary" id="calendar-view" type="button" aria-pressed="false">Календарь</button>
+                </div>
+            </div>
+            <section class="panel calendar-panel" id="calendar-panel" hidden aria-label="Календарь встреч">
+                <div class="calendar-toolbar">
+                    <h2 id="calendar-month" aria-live="polite"></h2>
+                    <div class="calendar-controls">
+                        <button class="btn btn-outline-secondary" type="button" id="month-prev" aria-label="Предыдущий месяц">&lt;</button>
+                        <button class="btn btn-outline-secondary" type="button" id="month-today">Сегодня</button>
+                        <button class="btn btn-outline-secondary" type="button" id="month-next" aria-label="Следующий месяц">&gt;</button>
+                    </div>
+                </div>
+                <p class="muted calendar-note">Выберите встречу в календаре, чтобы перейти к её строке в расписании.</p>
+                <div class="calendar-scroll">
+                    <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+                <p id="calendar-empty" class="muted mt-3 mb-0" hidden>В этом месяце нет встреч по выбранным фильтрам.</p>
+            </section>
+            <section class="panel table-panel" id="schedule-table">
+                <div class="table-top">
+                    <h2>Расписание клуба</h2>
+                    <span class="count-label" th:text="'Найдено: ' + ${#lists.size(rows)}"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Встреча
+                                </th>
+                                <th>
+                                    Дата и место
+                                </th>
+                                <th>
+                                    Места
+                                </th>
+                                <th>
+                                    Участие
+                                </th>
+                                <th sec:authorize="hasAnyRole('ORGANIZER','ADMIN')">
+                                    Управление
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${rows}" th:with="e=${r.event()}" class="event-row" tabindex="-1"
+                                th:attr="data-date=${#temporals.format(e.startsAt, 'yyyy-MM-dd')},data-time=${#temporals.format(e.startsAt, 'HH:mm')},data-title=${e.title},data-cancelled=${e.cancelled}">
+                                <td class="description-cell">
+                                    <strong th:text="${e.title}"></strong>
+                                    <span class="row-description" th:text="${e.game.title}"></span>
+                                    <small th:if="${!#strings.isEmpty(e.notes)}" th:text="${e.notes}" class="muted"></small>
+                                </td>
+                                <td>
+                                    <strong th:text="${#temporals.format(e.startsAt, 'dd.MM.yyyy, HH:mm')}"></strong>
+                                    <span class="row-description" th:text="${e.location}"></span>
+                                </td>
+                                <td>
+                                    <span th:text="${r.booked() + ' / ' + e.capacity}"></span>
+                                    <progress th:value="${r.booked()}" th:max="${e.capacity}" class="seat-progress" aria-label="Занято мест"></progress>
+                                    <small th:if="${e.cancelled}">Записи до отмены</small>
+                                <small th:if="${!e.cancelled}" th:text="${'Свободно: ' + r.free}"></small>
+                                </td>
+                                <td>
+                                    <span class="tag" th:classappend="${e.cancelled ? 'tag-cancelled' : 'tag-neutral'}" th:text="${r.status()}"></span>
+                                    <span th:if="${r.joined() and !e.cancelled}" class="tag tag-green">Вы записаны</span>
+                                    <form th:if="${r.open() and r.joined()}" method="post" th:action="@{/events/{id}/cancel(id=${e.id})}">
+                                        <input type="hidden" name="source" value="events">
+                                        <input type="hidden" name="q" th:value="${q}">
+                                        <input type="hidden" name="status" th:value="${status}">
+                                        <input type="hidden" name="sort" th:value="${sort}">
+                                        <button class="btn btn-sm btn-outline-secondary mt-2" type="submit">Отменить запись</button>
+                                    </form>
+                                    <form th:if="${r.open() and !r.joined() and r.free > 0}" method="post" th:action="@{/events/{id}/join(id=${e.id})}">
+                                        <button class="btn btn-sm btn-primary" type="submit">Записаться</button>
+                                    </form>
+                                    <span th:if="${r.open() and !r.joined() and r.free == 0}" class="tag tag-neutral">Мест нет</span>
+                                </td>
+                                <td sec:authorize="hasAnyRole('ORGANIZER','ADMIN')">
+                                    <div class="row-actions">
+                                        <a class="btn btn-sm btn-outline-primary" th:href="@{/manage/events/{id}/participants(id=${e.id})}">Участники</a>
+                                        <a th:if="${r.open()}" class="btn btn-sm btn-outline-primary" th:href="@{/manage/events/{id}/edit(id=${e.id})}">Изменить</a>
+                                        <form th:if="${r.open()}" method="post" data-confirm="Отменить встречу? Записи участников сохранятся в истории." th:action="@{/manage/events/{id}/cancel(id=${e.id})}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Отменить встречу</button>
+                                        </form>
+                                        <form method="post" data-confirm="Удалить встречу и все записи участников?" th:action="@{/manage/events/{id}/delete(id=${e.id})}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить встречу вместе с записями">Удалить</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(rows)}">
+                    Встречи не найдены. Попробуйте изменить фильтр.
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

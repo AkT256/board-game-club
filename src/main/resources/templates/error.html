@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Ошибка')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page narrow">
+            <section class="panel error-panel">
+                <div class="muted" th:text="${'Код ' + (status == null ? 500 : status)}"></div>
+                <h1 th:text="${status == 403 ? 'Нет доступа' : (status == 404 ? 'Страница не найдена' : (status == 400 ? 'Некорректный запрос' : (status == 409 ? 'Конфликт данных' : 'Не удалось выполнить запрос')))}"></h1>
+                <p th:if="${detail != null}" th:text="${detail}"></p>
+                <p th:unless="${detail != null}" th:text="${status == 403 ? 'У вас недостаточно прав или истёк срок действия формы. Войдите снова либо вернитесь в каталог.' : (status == 404 ? 'Проверьте адрес страницы или вернитесь в каталог.' : 'Проверьте введённые данные и повторите попытку. Если ошибка повторяется, обратитесь к администратору.')}" ></p>
+                <a class="btn btn-primary" th:href="@{/}">На главную</a>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

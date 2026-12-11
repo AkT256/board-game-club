@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Редактор встречи')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page narrow">
+            <a th:href="@{/events}" class="back-link">К расписанию</a>
+            <div class="page-heading">
+                <div>
+                    <h1 th:text="${id == null ? 'Новая встреча' : 'Редактирование встречи'}"></h1>
+                </div>
+            </div>
+            <section class="panel">
+                <form method="post" th:action="@{/manage/events/save}" th:object="${form}" class="form-stack">
+                    <input type="hidden" name="id" th:if="${id != null}" th:value="${id}">
+                    <div th:replace="~{fragments :: formErrors}"></div>
+                    <label for="title">Название встречи</label>
+                    <input th:field="*{title}" class="form-control" required maxlength="120">
+                    <label for="gameId">Настольная игра</label>
+                    <select th:field="*{gameId}" class="form-select" required>
+                        <option value="">Выберите игру</option>
+                        <option th:each="g : ${games}" th:value="${g.id}" th:text="${g.title}"></option>
+                    </select>
+                    <div th:if="${#lists.isEmpty(games)}" class="alert alert-warning">
+                        Каталог пуст. Сначала добавьте игру.
+                    </div>
+                    <div class="form-columns">
+                        <div>
+                            <label for="startsAt">Дата и время (МСК)</label>
+                            <input th:field="*{startsAt}" class="form-control" type="datetime-local" step="60" required>
+                        </div>
+                        <div>
+                            <label for="capacity">Количество мест</label>
+                            <input th:field="*{capacity}" class="form-control" type="number" min="1" max="100" required>
+                        </div>
+                    </div>
+                    <small class="muted">На встрече могут работать несколько игровых столов.</small>
+                    <label for="location">Место проведения</label>
+                    <input th:field="*{location}" class="form-control" required maxlength="150">
+                    <label for="notes">Примечание</label>
+                    <textarea th:field="*{notes}" class="form-control" rows="4" maxlength="1000"></textarea>
+                    <div class="row-actions mt-3">
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                        <a th:href="@{/events}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

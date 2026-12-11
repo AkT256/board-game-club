@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Участники встречи')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <a class="back-link" th:href="@{/events}">К расписанию</a>
+            <div class="page-heading">
+                <div>
+                    <h1 th:text="${event.title}"></h1>
+                    <p th:text="${event.game.title + ', ' + #temporals.format(event.startsAt,'dd.MM.yyyy, HH:mm') + ' МСК, ' + event.location}"></p>
+                </div>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <section class="panel table-panel">
+                <div class="table-top">
+                    <h2>Участники</h2>
+                    <span class="count-label" th:text="${#lists.size(participants) + ' / ' + event.capacity}"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>
+                                    Логин
+                                </th>
+                                <th>
+                                    ФИО
+                                </th>
+                                <th>
+                                    Почта
+                                </th>
+                                <th>
+                                    Дата записи
+                                </th>
+                                <th>
+                                    Управление
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${participants}">
+                                <td th:text="${b.user.username}"></td>
+                                <td th:text="${b.user.fullName}"></td>
+                                <td th:text="${b.user.email}"></td>
+                                <td th:text="${#temporals.format(b.createdAt,'dd.MM.yyyy, HH:mm')}"></td>
+                                <td>
+                                    <form th:if="${!event.cancelled and event.startsAt.isAfter(now)}" method="post" th:action="@{/manage/events/{id}/participants/{bookingId}/remove(id=${event.id},bookingId=${b.id})}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Отменить запись</button>
+                                    </form>
+                                    <span th:if="${event.cancelled or !event.startsAt.isAfter(now)}" class="muted" th:text="${event.statusLabel(now)}"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(participants)}">
+                    На встречу пока никто не записался.
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

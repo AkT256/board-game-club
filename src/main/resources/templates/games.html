@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Каталог игр')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page">
+            <div class="page-heading">
+                <div>
+                    <h1>Каталог настольных игр</h1>
+                    <p>Поиск игр по названию, категории и числу игроков.</p>
+                </div>
+                <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" class="btn btn-primary" th:href="@{/manage/games/new}">+ Добавить игру</a>
+            </div>
+            <div th:replace="~{fragments :: flash}"></div>
+            <section class="panel filter-panel">
+                <form method="get" th:action="@{/games}" class="filters">
+                    <div class="filter-wide">
+                        <label for="q">Поиск</label>
+                        <input id="q" name="q" class="form-control" th:value="${q}" placeholder="Название, описание..." maxlength="200">
+                    </div>
+                    <div>
+                        <label for="category">Категория</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="">Все категории</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:selected="${c.id == category}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="players">Игроков</label>
+                        <input id="players" name="players" class="form-control" type="number" min="1" max="100" th:value="${players}" placeholder="Любое">
+                    </div>
+                    <div>
+                        <label for="sort">Сортировка</label>
+                        <select id="sort" name="sort" class="form-select">
+                            <option value="name" th:selected="${sort == 'name'}">Название (А–Я)</option>
+                            <option value="name_desc" th:selected="${sort == 'name_desc'}">Название (Я–А)</option>
+                            <option value="duration" th:selected="${sort == 'duration'}">Длительность ↑</option>
+                            <option value="players" th:selected="${sort == 'players'}">Макс. игроков ↑</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Найти</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/games}">Сбросить</a>
+                    </div>
+                </form>
+            </section>
+            <div class="catalog-layout" id="catalog-layout">
+                <section class="panel table-panel" aria-label="Список игр">
+                    <div class="table-top">
+                        <h2>Игры клуба</h2>
+                        <span class="count-label" th:text="'Найдено: ' + ${#lists.size(games)}"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Игра
+                                    </th>
+                                    <th>
+                                        Категория
+                                    </th>
+                                    <th>
+                                        Игроки
+                                    </th>
+                                    <th>
+                                        Время
+                                    </th>
+                                    <th sec:authorize="hasAnyRole('ORGANIZER','ADMIN')">
+                                        Управление
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="g : ${games}" class="game-row" th:attr="data-game-id=${g.id}">
+                                    <td class="description-cell">
+                                        <strong class="game-title" th:text="${g.title}"></strong>
+                                        <button type="button" class="game-select" hidden th:text="${g.title}" aria-pressed="false" aria-controls="game-details"></button>
+                                        <span class="row-description" th:text="${g.description}"></span>
+                                    </td>
+                                    <td>
+                                        <span class="tag game-category" th:text="${g.category.name}"></span>
+                                    </td>
+                                    <td class="game-players" th:text="${g.minPlayers + '–' + g.maxPlayers}"></td>
+                                    <td class="game-duration" th:text="${g.durationMinutes + ' мин'}"></td>
+                                    <td sec:authorize="hasAnyRole('ORGANIZER','ADMIN')">
+                                        <div class="row-actions">
+                                            <a class="btn btn-sm btn-outline-primary" th:href="@{/manage/games/{id}/edit(id=${g.id})}">Изменить</a>
+                                            <form method="post" data-confirm="Удалить эту запись?" th:action="@{/manage/games/{id}/delete(id=${g.id})}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${#lists.isEmpty(games)}">
+                        Игры не найдены. Измените параметры поиска.
+                    </div>
+                </section>
+                <aside class="panel game-details" id="game-details" hidden aria-label="Сведения об игре">
+                    <div class="game-art" aria-hidden="true">
+                        <svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="rotate(-12 35 35)">
+                                <rect x="14" y="14" width="42" height="42" rx="6"
+                                      fill="#fffaf0" stroke="#304d40" stroke-width="2"/>
+                                <g fill="#304d40">
+                                    <circle cx="24" cy="24" r="3"/>
+                                    <circle cx="46" cy="24" r="3"/>
+                                    <circle cx="35" cy="35" r="3"/>
+                                    <circle cx="24" cy="46" r="3"/>
+                                    <circle cx="46" cy="46" r="3"/>
+                                </g>
+                            </g>
+                            <g transform="rotate(12 85 35)">
+                                <rect x="64" y="14" width="42" height="42" rx="6"
+                                      fill="#fffaf0" stroke="#304d40" stroke-width="2"/>
+                                <g fill="#304d40">
+                                    <circle cx="74" cy="24" r="3"/>
+                                    <circle cx="85" cy="35" r="3"/>
+                                    <circle cx="96" cy="46" r="3"/>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                    <div aria-live="polite">
+                        <span class="detail-category" id="detail-category"></span>
+                        <h2 id="detail-title"></h2>
+                        <dl class="game-facts">
+                            <div><dt>Игроков</dt><dd id="detail-players"></dd></div>
+                            <div><dt>Длительность</dt><dd id="detail-duration"></dd></div>
+                        </dl>
+                        <p id="detail-description"></p>
+                        <a class="btn btn-primary" id="detail-events" th:href="@{/events}">Встречи по игре</a>
+                    </div>
+                </aside>
+            </div>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>

@@ -1,0 +1,2 @@
+CREATE ROLE boardclub LOGIN PASSWORD 'bg123';
+CREATE DATABASE boardclub OWNER boardclub;

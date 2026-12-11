@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.env
+.env.*
+*.log
+*backup*.sql
+*.dump
+application-local.properties
+.DS_Store
+Thumbs.db

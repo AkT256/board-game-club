@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:fragment="head(title)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title th:text="${title + ' – Игровой клуб'}">Игровой клуб</title>
+        <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+        <link rel="stylesheet" th:href="@{/css/club.css}">
+        <script defer th:src="@{/js/club.js}"></script>
+    </head>
+    <body>
+        <header th:fragment="nav" class="site-header">
+            <div class="nav-shell">
+                <a class="brand" th:href="@{/}">
+                    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span>Клуб настольных игр</span>
+                </a>
+                <nav sec:authorize="isAuthenticated()" aria-label="Главное меню" class="nav-links">
+                    <div class="nav-group">
+                        <span class="nav-caption">Клуб</span>
+                        <a th:href="@{/games}">Каталог игр</a>
+                        <a th:href="@{/events}">Расписание</a>
+                        <a th:href="@{/bookings}">Мои записи</a>
+                    </div>
+                    <div sec:authorize="hasRole('ADMIN')" class="nav-group">
+                        <span class="nav-caption">Управление</span>
+                        <a th:href="@{/admin/users}">Пользователи</a>
+                        <a th:href="@{/admin/categories}">Категории</a>
+                        <a th:href="@{/admin/statistics}">Статистика</a>
+                    </div>
+                    <div class="nav-group nav-bottom">
+                        <a th:href="@{/about}">Об авторе</a>
+                        <a th:href="@{/profile}">Мой профиль</a>
+                    </div>
+                </nav>
+                <div sec:authorize="isAuthenticated()" class="account-nav">
+                    <a class="account-name" th:href="@{/profile}" sec:authentication="name">Профиль</a>
+                    <form method="post" th:action="@{/logout}">
+                        <button class="btn btn-sm btn-outline-light" type="submit">Выйти</button>
+                    </form>
+                </div>
+                <div sec:authorize="isAnonymous()" class="account-nav">
+                    <a class="btn btn-sm btn-outline-light" th:href="@{/login}">Войти</a>
+                    <a class="btn btn-sm btn-accent" th:href="@{/register}">Регистрация</a>
+                </div>
+            </div>
+        </header>
+        <div th:fragment="flash" aria-live="polite">
+            <div class="alert alert-success" role="status" th:if="${success != null}" th:text="${success}"></div>
+            <div class="alert alert-danger" role="alert" th:if="${error != null}" th:text="${error}"></div>
+        </div>
+        <div th:fragment="formErrors" class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <strong>Проверьте введённые данные:</strong>
+            <ul class="mb-0">
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}"></li>
+            </ul>
+        </div>
+        <footer th:fragment="footer" class="site-footer">
+            <span>Информационно-справочная система клуба настольных игр</span>
+            <span>Финансовый университет</span>
+        </footer>
+    </body>
+</html>

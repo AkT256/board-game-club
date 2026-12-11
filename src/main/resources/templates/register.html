@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Регистрация')}"></head>
+    <body>
+        <header th:replace="~{fragments :: nav}"></header>
+        <main class="page narrow">
+            <div class="page-heading">
+                <div>
+                    <h1>Регистрация</h1>
+                    <p>Создайте учётную запись участника клуба.</p>
+                </div>
+            </div>
+            <section class="panel">
+                <form method="post" th:action="@{/register}" th:object="${form}" class="form-stack">
+                    <div th:replace="~{fragments :: formErrors}"></div>
+                    <label for="username">Логин</label>
+                    <input th:field="*{username}" class="form-control" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocomplete="username">
+                    <small class="muted">Латинские буквы, цифры, знак подчёркивания.</small>
+                    <label for="fullName">ФИО</label>
+                    <input th:field="*{fullName}" class="form-control" required maxlength="100" autocomplete="name">
+                    <label for="email">Электронная почта</label>
+                    <input th:field="*{email}" type="email" class="form-control" required maxlength="150" autocomplete="email">
+                    <label for="password">Пароль</label>
+                    <input id="password" name="password" type="password" class="form-control" required minlength="8" maxlength="64" autocomplete="new-password">
+                    <small class="muted">Не менее 8 символов (до 72 байт в UTF-8).</small>
+                    <label for="confirmation">Повторите пароль</label>
+                    <input id="confirmation" name="confirmation" type="password" class="form-control" required minlength="8" maxlength="64" autocomplete="new-password">
+                    <button type="submit" class="btn btn-primary mt-2">Создать аккаунт</button>
+                    <a th:href="@{/login}" class="text-center">Уже есть аккаунт? Войти</a>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{fragments :: footer}"></footer>
+    </body>
+</html>
